@@ -1,0 +1,225 @@
+@model IEnumerable<CadastroPaciente.Models.ViewModels.RelatorioFiltroViewModel>
+
+@{ 
+    ViewData["Title"] = "Relatório Avançado"; 
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body { background-color: #0a0a0f !important; color: #e2e2e2 !important; }
+    
+    :root {
+        --dark-bg: #151520;
+        --neon-cyan: #00f0ff;
+        --neon-red: #d43847;
+        --text-light: #e2e2e2;
+        --text-muted: #8b8b9e;
+        --border-glass: rgba(255, 255, 255, 0.05);
+    }
+
+    .modern-container {
+        background-color: var(--dark-bg);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--border-glass);
+        margin-top: 2rem;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modern-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-glass);
+        padding-bottom: 1rem;
+    }
+
+    .modern-title {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex: 1;
+        max-width: 400px;
+    }
+
+    .search-wrapper {
+        position: relative;
+        flex: 1;
+        min-width: 260px;
+        margin-right: 1rem;
+    }
+
+    .search-wrapper input {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--border-glass);
+        color: var(--text-light);
+        padding: 0.6rem 1rem 0.6rem 2.5rem;
+        border-radius: 6px;
+        outline: none;
+        transition: border 0.3s;
+    }
+
+    .search-wrapper input::placeholder { color: var(--text-muted); opacity: 0.7; }
+    .search-wrapper input:focus { border-color: var(--neon-cyan); }
+
+    .search-wrapper i {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+
+    .btn-outline-cyan {
+        background: transparent;
+        color: var(--neon-cyan);
+        border: 1px solid var(--neon-cyan);
+        padding: 0.6rem 1.2rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-cyan:hover {
+        background: var(--neon-cyan);
+        color: #000;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+
+    /* Tabela com Layout Fixo */
+    .modern-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 6px;
+        table-layout: fixed; 
+    }
+
+    /* Colunas: Doença (35%), Pacientes (45%), Idade Média (20%) */
+    .modern-table th:nth-child(1) { width: 35%; }
+    .modern-table th:nth-child(2) { width: 45%; }
+    .modern-table th:nth-child(3) { width: 20%; text-align: right; }
+
+    .modern-table th {
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        padding: 1rem;
+        text-align: left;
+        cursor: pointer;
+        position: relative;
+        user-select: none;
+        transition: color 0.2s;
+    }
+
+    .modern-table th:hover { color: var(--neon-cyan); }
+    .modern-table th::after { content: '\f0dc'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; transform: translateX(10px); opacity: 0.3; transition: opacity 0.2s, transform 0.2s; }
+    .modern-table th.sort-asc::after { content: '\f0de'; color: var(--neon-cyan); opacity: 1; }
+    .modern-table th.sort-desc::after { content: '\f0dd'; color: var(--neon-red); opacity: 1; }
+    .modern-table th.no-sort { cursor: default; pointer-events: none; }
+    .modern-table th.no-sort:hover { color: var(--text-muted); }
+    .modern-table th.no-sort::after { content: ''; }
+
+    .modern-table tbody tr { background: rgba(255, 255, 255, 0.02); transition: all 0.2s; }
+    .modern-table tbody tr:hover { background: rgba(255, 255, 255, 0.05); }
+
+    .modern-table td { padding: 1rem; vertical-align: middle; border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass); }
+    .modern-table td:first-child { border-left: 1px solid var(--border-glass); border-top-left-radius: 6px; border-bottom-left-radius: 6px; font-weight: 500; }
+    .modern-table td:last-child { border-right: 1px solid var(--border-glass); border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
+
+    .preview-container { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .preview-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-muted); flex: 1; }
+    
+    .btn-action-sm { background: rgba(255, 255, 255, 0.05); color: var(--text-light); border: 1px solid var(--border-glass); padding: 0.3rem 0.6rem; border-radius: 4px; transition: all 0.3s; font-size: 0.8rem; cursor: pointer; flex-shrink: 0; }
+    .btn-action-sm:hover { background: rgba(0, 240, 255, 0.1); color: var(--neon-cyan); border-color: rgba(0, 240, 255, 0.3); }
+</style>
+
+<div class="modern-container">
+    <div class="modern-header">
+        <div>
+            <h1 class="modern-title" style="margin-bottom: 0;">Filtro Avançado</h1>
+            <small class="text-muted" style="letter-spacing: 1px;">Nascidos pós-1980 com Média Etária</small>
+        </div>
+        <div class="header-actions">
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Buscar Doença ou Paciente..." autocomplete="off">
+            </div>
+            <a asp-action="Index" class="btn-outline-cyan">Voltar</a>
+        </div>
+    </div>
+
+    <table class="modern-table" id="filtroTable">
+        <thead>
+            <tr>
+                <th>Doença</th>
+                <th class="no-sort">Pacientes Atendidos</th>
+                <th style="text-align: right;">Idade Média</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model) 
+                {
+                    <tr class="table-row">
+                        <td style="font-weight: 600;" title="@item.NomeDoenca">@item.NomeDoenca</td>
+                        <td>
+                            @if (item.Pacientes != null && item.Pacientes.Any())
+                            {
+                                <div class="preview-container">
+                                    <span class="preview-text" title="@string.Join(", ", item.Pacientes)">
+                                        @string.Join(", ", item.Pacientes)
+                                    </span>
+                                    <button class="btn-action-sm" onclick="abrirModal('@item.NomeDoenca', '@string.Join("|", item.Pacientes)')" title="Expandir Lista">
+                                        <i class="fa-solid fa-expand"></i>
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted"><i class="fa-solid fa-minus"></i> Nenhum</span>
+                            }
+                        </td>
+                        <td style="text-align: right; color: var(--neon-cyan); font-weight: bold;">
+                            @item.IdadeMedia.ToString("F1") <span style="color: var(--text-muted); font-weight: normal; font-size: 0.85rem;">anos</span>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" class="text-center text-muted py-4">Nenhum registro encontrado no sistema.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@await Html.PartialAsync("_ModalPacientes")
+
+@section Scripts {
+    <script src="~/js/table-manager.js"></script>
+}

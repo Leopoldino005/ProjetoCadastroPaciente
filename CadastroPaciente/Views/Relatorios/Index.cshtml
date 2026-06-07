@@ -1,0 +1,142 @@
+@{
+    ViewData["Title"] = "Painel de Relatórios Analíticos";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body { background-color: #0a0a0f !important; color: #e2e2e2 !important; }
+    :root {
+        --dark-bg: #151520;
+        --neon-cyan: #00f0ff;
+        --border-glass: rgba(255, 255, 255, 0.05);
+    }
+
+    .hub-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 70vh;
+        animation: fadeIn 0.8s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .hub-title {
+        font-size: 3rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: #fff;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+        text-align: center;
+    }
+
+    .hub-subtitle {
+        color: #8b8b9e;
+        font-size: 1.2rem;
+        margin-bottom: 4rem;
+        letter-spacing: 1px;
+        text-align: center;
+    }
+
+    .cards-wrapper {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 1200px;
+    }
+
+    .hub-card {
+        background: rgba(25, 25, 35, 0.4);
+        border: 1px solid var(--border-glass);
+        border-radius: 12px;
+        padding: 2.5rem;
+        width: 320px;
+        text-align: center;
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hub-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 4px;
+        background: var(--neon-cyan);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+
+    .hub-card:hover {
+        transform: translateY(-10px);
+        background: rgba(25, 25, 35, 0.8);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+        border-color: rgba(0, 240, 255, 0.2);
+    }
+
+    .hub-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .hub-card i {
+        font-size: 3.5rem;
+        color: var(--neon-cyan);
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .hub-card:hover i {
+        text-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+    }
+
+    .hub-card h3 {
+        color: #fff;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.8rem;
+        font-size: 1.3rem;
+    }
+
+    .hub-card p {
+        color: #8b8b9e;
+        font-size: 0.9rem;
+        margin: 0;
+        line-height: 1.5;
+    }
+</style>
+
+<div class="hub-container">
+    <h1 class="hub-title"><i class="fa-solid fa-chart-pie me-3" style="color: var(--neon-cyan);"></i>Painel de Relatórios</h1>
+    <p class="hub-subtitle">Selecione uma das estruturas abaixo para analisar os dados cruzados do sistema.</p>
+
+    <div class="cards-wrapper">
+        <a asp-action="ConsultaJoin" class="hub-card">
+            <i class="fa-solid fa-database"></i>
+            <h3>Consulta Relacional</h3>
+            <p>Listagem direta combinando os dados cadastrais de pacientes com suas respectivas patologias diagnosticadas.</p>
+        </a>
+
+        <a asp-action="ConsultaGrupo" class="hub-card">
+            <i class="fa-solid fa-layer-group"></i>
+            <h3>Agrupamento Patológico</h3>
+            <p>Mapeamento estatístico agrupado por tipo de doença (GROUP BY), calculando o volume de incidência por grupo.</p>
+        </a>
+
+        <a asp-action="ConsultaWhereHaving" class="hub-card">
+            <i class="fa-solid fa-filter"></i>
+            <h3>Filtro Avançado</h3>
+            <p>Análise de dados demográficos restritos por faixa etária (Filtro WHERE/HAVING) e cálculo de idade média.</p>
+        </a>
+    </div>
+</div>

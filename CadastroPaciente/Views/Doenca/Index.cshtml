@@ -1,0 +1,385 @@
+﻿@model IEnumerable<CadastroPaciente.Models.Doenca>
+
+@{
+    ViewData["Title"] = "Catálogo de Patologias";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    /* Sobrescrevendo o fundo do _Layout.cshtml temporariamente para esta página */
+    body {
+        background-color: #0a0a0f !important;
+        color: #e2e2e2 !important;
+    }
+    
+    header nav, footer {
+        background-color: #12121a !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    }
+    header nav a, footer { color: #8b8b9e !important; }
+
+    /* Variáveis de Tema */
+    :root {
+        --dark-bg: #151520;
+        --neon-cyan: #00f0ff;
+        --neon-red: #d43847;
+        --text-light: #e2e2e2;
+        --text-muted: #8b8b9e;
+        --border-glass: rgba(255, 255, 255, 0.05);
+    }
+
+    .modern-container {
+        background-color: var(--dark-bg);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--border-glass);
+        margin-top: 2rem;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modern-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-glass);
+        padding-bottom: 1rem;
+    }
+
+    .modern-title {
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--text-muted);
+        margin: 0;
+    }
+
+    /* Barra de Pesquisa JS */
+    .search-wrapper {
+        position: relative;
+        flex: 1;
+        min-width: 260px;
+        margin-right: 1rem;
+    }
+
+    .search-wrapper input {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--border-glass);
+        color: var(--text-light);
+        padding: 0.6rem 1rem 0.6rem 2.5rem;
+        border-radius: 6px;
+        outline: none;
+        transition: border 0.3s;
+    }
+
+    .search-wrapper input::placeholder {
+        color: var(--text-muted);
+        opacity: 0.7;
+    }
+
+    .search-wrapper input:focus {
+        border-color: var(--neon-cyan);
+    }
+
+    .search-wrapper i {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+
+    /* Estilos do Autocomplete */
+    .search-wrapper {
+        position: relative; /* Necessário para ancorar a lista suspensa */
+    }
+
+    .autocomplete-list {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 99;
+        background-color: #12121a; /* Fundo ligeiramente mais escuro que o container */
+        border: 1px solid var(--border-glass);
+        border-top: none;
+        border-radius: 0 0 6px 6px;
+        max-height: 250px;
+        overflow-y: auto;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.6);
+        overflow-x: hidden;
+        display: none; /* Oculto por padrão */
+    }
+
+    .autocomplete-item {
+        position: relative;
+        padding: 0.8rem 1rem;
+        cursor: pointer;
+        color: var(--text-light);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        display: flex;
+        justify-content: space-between;
+        transition: all 0.2s;
+    }
+
+    .autocomplete-item:last-child {
+        border-bottom: none;
+    }
+
+    .autocomplete-item:hover {
+        background-color: rgba(0, 240, 255, 0.05);
+        color: var(--neon-cyan);
+        transform: translateX(4px);
+    }
+
+    .autocomplete-item::before {
+        content: '';
+        height: 100%;
+        width: 4px;
+        background-color: var(--neon-cyan);
+        position: absolute;
+        left: -5px;
+        top: 0;
+    }
+
+    .autocomplete-cid-badge {
+        font-family: monospace;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+    }
+
+    .text-truncate-single {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 75%;
+        display: inline-block;
+        vertical-align: middle;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex: 1;
+        max-width: 500px;
+    }
+
+    .btn-outline-cyan {
+        background: transparent;
+        color: var(--neon-cyan);
+        border: 1px solid var(--neon-cyan);
+        padding: 0.6rem 1.2rem;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-cyan:hover {
+        background: var(--neon-cyan);
+        color: #000;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+    }
+
+   /* Tabela com Layout Fixo */
+    .modern-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 6px;
+        table-layout: fixed; /* Força o navegador a respeitar as larguras definidas, ignorando o tamanho do conteúdo */
+    }
+
+    /* Distribuindo as larguras (Total = 100%) */
+    .modern-table th:nth-child(1) { width: 25%; } /* Nome */
+    .modern-table th:nth-child(2) { width: 45%; } /* Descrição */
+    .modern-table th:nth-child(3) { width: 10%; } /* CID */
+    .modern-table th:nth-child(4) { width: 20%; text-align: right; } /* Ações */
+
+    /* Cabeçalhos modificados com eventos de clique e transições */
+    .modern-table th {
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        padding: 1rem;
+        text-align: left;
+        cursor: pointer;
+        position: relative;
+        user-select: none;
+        transition: color 0.2s;
+    }
+
+    .modern-table th:hover {
+        color: var(--neon-cyan);
+    }
+
+    /* Ícone de Setas Padrão */
+    .modern-table th::after {
+        content: '\f0dc'; /* fa-sort */
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        transform: translateX(10px);
+        opacity: 0.3;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+
+    /* Estado Ordenado (Crescente) */
+    .modern-table th.sort-asc::after {
+        content: '\f0de'; /* fa-sort-up */
+        color: var(--neon-cyan);
+        opacity: 1;
+    }
+
+    /* Estado Ordenado (Decrescente) */
+    .modern-table th.sort-desc::after {
+        content: '\f0dd'; /* fa-sort-down */
+        color: var(--neon-red);
+        opacity: 1;
+    }
+
+    /* Remover ordenação da coluna Ações */
+    .modern-table th.no-sort {
+        cursor: default;
+        pointer-events: none;
+    }
+
+    .modern-table th.no-sort:hover {
+        color: var(--text-muted);
+    }
+
+    .modern-table th.no-sort::after {
+        content: '';
+    }
+
+    .modern-table tbody tr {
+        background: rgba(255, 255, 255, 0.02);
+        transition: all 0.2s;
+    }
+
+    .modern-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .modern-table td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-top: 1px solid var(--border-glass);
+        border-bottom: 1px solid var(--border-glass);
+    }
+
+    .modern-table td:first-child { 
+        border-left: 1px solid var(--border-glass); 
+        border-top-left-radius: 6px; 
+        border-bottom-left-radius: 6px; 
+        font-weight: 500; 
+    }
+    
+    .modern-table td:last-child { 
+        border-right: 1px solid var(--border-glass); 
+        border-top-right-radius: 6px; 
+        border-bottom-right-radius: 6px; 
+    }
+
+    .text-truncate-multiline {
+        display: -webkit-box;
+        -webkit-line-clamp: 2; /* Limita estritamente a 2 linhas */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: normal;
+        margin: 0;
+        color: var(--text-muted);
+    }
+
+    /* Botões de Ação */
+    .btn-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 4px;
+        color: var(--text-muted);
+        background: rgba(255, 255, 255, 0.05);
+        margin-right: 4px;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .btn-action:hover { transform: translateY(-2px); }
+    .btn-edit:hover { color: var(--neon-cyan); background: rgba(0, 240, 255, 0.1); }
+    .btn-details:hover { color: #fff; background: rgba(255, 255, 255, 0.15); }
+    .btn-delete:hover { color: var(--neon-red); background: rgba(255, 0, 60, 0.1); }
+</style>
+
+<div class="modern-container">
+    <div class="modern-header">
+        <h1 class="modern-title">Catálogo de Patologias</h1>
+        
+        <div class="header-actions">
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="Pesquisar por nome ou CID" autocomplete="off">
+            </div>
+
+            <a asp-action="Create" class="btn-outline-cyan">
+                <i class="fa-solid fa-plus me-2"></i> Novo Registro
+            </a>
+        </div>
+    </div>
+
+    <table class="modern-table" id="doencasTable">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(model => model.Nome)</th>
+                <th class="no-sort">@Html.DisplayNameFor(model => model.Descricao)</th>
+                <th>@Html.DisplayNameFor(model => model.CID)</th>
+                <th class="no-sort" style="text-align: right;">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model) {
+                <tr class="table-row">
+                    <td style="font-weight: 600;" class="searchable-nome">@Html.DisplayFor(modelItem => item.Nome)</td>
+                    <td>
+                        <div class="text-truncate-multiline" title="@item.Descricao">
+                            @Html.DisplayFor(modelItem => item.Descricao)
+                        </div>
+                    </td>
+                    <td class="searchable-cid"><span style="color: var(--neon-cyan); font-family: monospace;">@Html.DisplayFor(modelItem => item.CID)</span></td>
+                    <td style="text-align: right;">
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn-action btn-edit" title="Editar"><i class="fa-solid fa-pen"></i></a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn-action btn-details" title="Detalhes"><i class="fa-solid fa-file-lines"></i></a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn-action btn-delete" title="Excluir"><i class="fa-solid fa-trash-can"></i></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="~/js/table-manager.js"></script>
+    <script src="~/js/autocomplete-manager.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            setupAutocomplete('doencasTable', 'searchInput', {
+                mainCellIndex: 0,
+                subCellIndex: 2
+            });
+        });
+    </script>
+}

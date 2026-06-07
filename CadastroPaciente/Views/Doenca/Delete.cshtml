@@ -1,0 +1,199 @@
+﻿@model CadastroPaciente.Models.Doenca
+
+@{
+    ViewData["Title"] = "Excluir Registro";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body { background-color: #0a0a0f !important; color: #e2e2e2 !important; }
+    header nav, footer { background-color: #12121a !important; border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important; }
+    header nav a, footer { color: #8b8b9e !important; }
+
+    :root {
+        --dark-bg: #151520;
+        --neon-red: #d43847;
+        --text-light: #e2e2e2;
+        --text-muted: #8b8b9e;
+        --border-glass: rgba(255, 255, 255, 0.05);
+        --target-bg: rgba(25, 10, 15, 0.4);
+    }
+
+    .modern-container {
+        background-color: var(--dark-bg);
+        padding: 0; /* Removido padding global para usar seções blocadas */
+        border-radius: 12px;
+        box-shadow: 0 10px 40px rgba(255, 0, 60, 0.1);
+        border: 1px solid var(--border-glass);
+        margin: 2rem auto;
+        max-width: 700px; 
+        animation: fadeIn 0.3s ease-out;
+        overflow: hidden; /* Mantém os cantos arredondados das seções internas */
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.98); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Cabeçalho de Alerta Blocado */
+    .danger-header {
+        background-color: var(--neon-red);
+        color: #000;
+        padding: 1.5rem 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+    }
+
+    .danger-header i {
+        font-size: 2rem;
+    }
+
+    .danger-header-text h3 {
+        margin: 0;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-size: 1.1rem;
+    }
+
+    .danger-header-text p {
+        margin: 0;
+        font-weight: 500;
+        font-size: 1rem;
+        opacity: 0.8;
+    }
+
+    /* Painel de Dados Alvo (Key-Value Grid) */
+    .target-data-panel {
+        padding: 2rem;
+        background-color: var(--target-bg);
+        border-bottom: 1px solid rgba(255, 0, 60, 0.1);
+    }
+
+    .data-grid {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        row-gap: 1rem;
+        align-items: start;
+    }
+
+    .data-key {
+        color: var(--neon-red);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 600;
+        align-self: center;
+    }
+
+    .data-value {
+        color: var(--text-light);
+        font-size: 1.05rem;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        border: 1px solid var(--border-glass);
+    }
+
+    .data-value.mono {
+        font-family: monospace;
+        letter-spacing: 1px;
+    }
+
+    /* Scroll apenas na descrição dentro da Grid */
+    .data-value.scrollable {
+        max-height: 250px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+    }
+
+    .data-value.scrollable::-webkit-scrollbar { width: 6px; }
+    .data-value.scrollable::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+    .data-value.scrollable::-webkit-scrollbar-thumb { background: rgba(255, 0, 60, 0.3); border-radius: 3px; }
+
+    /* Controles do Formulário */
+    .form-controls {
+        padding: 2rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn-delete {
+        flex: 1;
+        background: var(--neon-red);
+        color: #000;
+        border: none;
+        padding: 0.8rem;
+        border-radius: 6px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .btn-delete:hover {
+        background: #cc0030;
+        box-shadow: 0 0 20px rgba(255, 0, 60, 0.4);
+    }
+
+    .btn-back {
+        flex: 1;
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--text-muted);
+        padding: 0.8rem;
+        border-radius: 6px;
+        font-weight: 600;
+        text-transform: uppercase;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: #fff;
+        border-color: #fff;
+    }
+</style>
+
+<div class="modern-container">
+    <div class="danger-header">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div class="danger-header-text">
+            <h3>Excluir Registro</h3>
+            <p>Verifique os dados do alvo abaixo antes de prosseguir.</p>
+        </div>
+    </div>
+
+    <div class="target-data-panel">
+        <div class="data-grid">
+            <div class="data-key">ID</div>
+            <div class="data-value mono">@Model.Id</div>
+
+            <div class="data-key">Nome</div>
+            <div class="data-value">@Html.DisplayFor(model => model.Nome)</div>
+
+            <div class="data-key">Cód. CID</div>
+            <div class="data-value mono" style="color: var(--neon-red);">@Html.DisplayFor(model => model.CID)</div>
+
+            <div class="data-key">Descrição</div>
+            <div class="data-value scrollable">@Html.DisplayFor(model => model.Descricao)</div>
+        </div>
+    </div>
+
+    <div class="form-controls">
+        <form asp-action="Delete" class="action-buttons">
+            <input type="hidden" asp-for="Id" />
+            <a asp-action="Index" class="btn-back">Cancelar</a>
+            <button type="submit" class="btn-delete">Excluir</button>
+        </form>
+    </div>
+</div>

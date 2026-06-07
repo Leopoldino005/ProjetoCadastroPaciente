@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>@ViewData["Title"] - CadastroPaciente</title>
+		<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+		<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+		<link rel="stylesheet" href="~/CadastroPaciente.styles.css" asp-append-version="true" />
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+		<style>
+			/* CSS Global Base para o Sistema */
+			body {
+				background-color: #0a0a0f;
+				color: #e2e2e2;
+				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			}
+
+			.navbar-dark-custom {
+				background-color: #12121a;
+				border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+				padding: 1.5rem 1.5rem;
+			}
+
+			.navbar-brand {
+				padding: 0;
+				font-weight: 800;
+				letter-spacing: 1px;
+				color: #fff !important;
+				height: 36px;
+			}
+
+			.nav-link {
+				color: #8b8b9e !important;
+				font-weight: 500;
+				text-transform: uppercase;
+				letter-spacing: 1px;
+				font-size: 0.85rem;
+				transition: color 0.3s;
+			}
+
+			.nav-link:hover {
+				color: #00f0ff !important;
+			}
+			
+			.footer-custom {
+				background-color: #12121a;
+				border-top: 1px solid rgba(255, 255, 255, 0.05);
+				color: #8b8b9e;
+				padding: 1.5rem 0;
+				position: absolute;
+				bottom: 0;
+				width: 100%;
+				text-align: center;
+				font-size: 0.9rem;
+			}
+
+			.footer-custom a {
+				color: #00f0ff;
+				text-decoration: none;
+				transition: color 0.3s;
+			}
+
+			.footer-custom a:hover {
+				color: #fff;
+			}
+		</style>
+	</head>
+	<body style="margin-bottom: 80px;">
+		<header>
+			<nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark-custom mb-3">
+				<div class="container-fluid">
+					<a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+						<i class="fa-solid fa-staff-snake me-2" style="color: #00f0ff;"></i> Gestão Clínica
+					</a>
+					<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+							aria-expanded="false" aria-label="Toggle navigation" style="border-color: rgba(255,255,255,0.1);">
+						<span class="navbar-toggler-icon"></span>
+					</button>
+					<div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+						<ul class="navbar-nav flex-grow-1">
+							<li class="nav-item">
+								<a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Início</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" asp-area="" asp-controller="Paciente" asp-action="Index">Pacientes</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" asp-area="" asp-controller="Doenca" asp-action="Index">Patologias</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" asp-area="" asp-controller="Diagnostico" asp-action="Index">Diagnósticos</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link" asp-controller="Relatorios" asp-action="Index">Relatórios</a>
+							</li>
+						</ul>
+					</div>
+				</div>
+			</nav>
+		</header>
+
+		<div class="container">
+			<main role="main" class="pb-3">
+				@RenderBody()
+			</main>
+		</div>
+
+		<footer class="footer-custom">
+			<div class="container">
+				2026 - Gestão Clínica System - <a asp-area="" asp-controller="Home" asp-action="Privacy">Política de Privacidade</a>
+			</div>
+		</footer>
+
+		<script src="~/lib/jquery/dist/jquery.min.js"></script>
+		<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+		<script src="~/js/site.js" asp-append-version="true"></script>
+		@await RenderSectionAsync("Scripts", required: false)
+	</body>
+</html>

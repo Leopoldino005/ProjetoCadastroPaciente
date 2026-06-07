@@ -1,0 +1,200 @@
+﻿@model CadastroPaciente.Models.Doenca
+
+@{
+    ViewData["Title"] = "Detalhes do Registro";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    body { background-color: #0a0a0f !important; color: #e2e2e2 !important; }
+    header nav, footer { background-color: #12121a !important; border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important; }
+    header nav a, footer { color: #8b8b9e !important; }
+
+    :root {
+        --dark-bg: #151520;
+        --neon-cyan: #00f0ff;
+        --text-light: #e2e2e2;
+        --text-muted: #8b8b9e;
+        --border-glass: rgba(255, 255, 255, 0.05);
+        --panel-bg: rgba(0, 0, 0, 0.2);
+    }
+
+    .modern-container {
+        background-color: var(--dark-bg);
+        padding: 3rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--border-glass);
+        margin: 2rem auto;
+        max-width: 750px; 
+        animation: fadeIn 0.4s ease-out;
+        position: relative;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ID do Banco de Dados sutil no canto superior */
+    .sys-id-tag {
+        position: absolute;
+        top: 1.5rem;
+        right: 2rem;
+        font-family: monospace;
+        color: rgba(255, 255, 255, 0.15);
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    /* Cabeçalho Documental */
+    .document-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border-glass);
+    }
+
+    .doenca-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #fff;
+        margin: 0 0 1.5rem 0;
+        line-height: 1.2;
+    }
+
+    .cid-badge {
+        display: inline-flex;
+        align-items: center;
+        background: rgba(0, 240, 255, 0.05);
+        border: 1px solid rgba(0, 240, 255, 0.2);
+        color: var(--neon-cyan);
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 1rem;
+        font-weight: bold;
+    }
+
+    /* Container de Descrição com Scrollbar Customizado */
+    .desc-section {
+        margin-bottom: 2rem;
+    }
+
+    .section-label {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 1rem;
+        display: block;
+    }
+
+    .desc-content {
+        background-color: var(--panel-bg);
+        padding: 1.5rem;
+        border-radius: 0 6px 6px 0;
+        color: var(--text-light);
+        line-height: 1.7;
+        font-size: 1.05rem;
+        
+        /* Regras do Scroll */
+        max-height: 250px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+    }
+
+    /* Estilização da Barra de Rolagem WebKit */
+    .desc-content::-webkit-scrollbar {
+        width: 8px;
+    }
+    
+    .desc-content::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 0 6px 6px 0;
+    }
+    
+    .desc-content::-webkit-scrollbar-thumb {
+        background: rgba(0, 240, 255, 0.2);
+        border-radius: 4px;
+    }
+    
+    .desc-content::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 240, 255, 0.5);
+    }
+
+    /* Botões */
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-edit {
+        flex: 1;
+        background: transparent;
+        color: var(--neon-cyan);
+        border: 1px solid var(--neon-cyan);
+        padding: 0.8rem;
+        border-radius: 6px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .btn-edit:hover {
+        background: var(--neon-cyan);
+        color: #000;
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+    }
+
+    .btn-back {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-muted);
+        border: 1px solid var(--border-glass);
+        padding: 0.8rem;
+        border-radius: 6px;
+        font-weight: 600;
+        text-transform: uppercase;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+</style>
+
+<div class="modern-container">
+    <div class="sys-id-tag" title="Identificador Único do Banco de Dados">
+        <i class="fa-solid fa-database me-1"></i> ID:@Model.Id
+    </div>
+
+    <div class="document-header">
+        <h1 class="doenca-title">@Html.DisplayFor(model => model.Nome)</h1>
+        <div class="cid-badge">
+            <i class="fa-solid fa-tag me-2" style="font-size: 0.8rem;"></i> @Html.DisplayFor(model => model.CID)
+        </div>
+    </div>
+
+    <div class="desc-section">
+        <span class="section-label">@Html.DisplayNameFor(model => model.Descricao) Clínica</span>
+        <div class="desc-content">@Html.DisplayFor(model => model.Descricao)</div>
+    </div>
+
+    <div class="action-buttons">
+        <a asp-action="Index" class="btn-back">
+            <i class="fa-solid fa-arrow-left me-2"></i> Voltar à Lista
+        </a>
+        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn-edit">
+            <i class="fa-solid fa-pen me-2"></i> Atualizar Dados
+        </a>
+    </div>
+</div>
